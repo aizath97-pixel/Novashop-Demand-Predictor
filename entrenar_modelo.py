@@ -20,20 +20,27 @@ for producto in df["producto"].unique():
         prueba["producto"] == producto
     ]
 
+    # Separar las variables de entrenamiento
     X_train = datos_entrenamiento[["mes_numero"]]
     y_train = datos_entrenamiento["unidades_vendidas"]
 
+    # Separar las variables de evaluación
     X_test = datos_prueba[["mes_numero"]]
     y_test = datos_prueba["unidades_vendidas"]
 
-    modelo = LinearRegression()
-    modelo.fit(X_train, y_train)
+    # Primer modelo: entrenamiento con 18 meses
+    modelo_evaluacion = LinearRegression()
+    modelo_evaluacion.fit(X_train, y_train)
 
-    # Evaluar el modelo
-    predicciones = modelo.predict(X_test)
-    error = mean_absolute_error(y_test, predicciones)
+    # Evaluar el modelo con los 6 meses restantes
+    predicciones = modelo_evaluacion.predict(X_test)
 
-    # Guardar las predicciones de cada mes evaluado
+    error = mean_absolute_error(
+        y_test,
+        predicciones
+    )
+
+    # Guardar las predicciones del periodo de evaluación
     for fecha, real, estimada in zip(
         datos_prueba["fecha"],
         y_test,
@@ -46,13 +53,31 @@ for producto in df["producto"].unique():
             "ventas_predichas": round(estimada, 2)
         })
 
-    # Predecir el siguiente mes
+    # Segundo modelo: entrenamiento con los 24 meses
+    X_completo = df[
+        df["producto"] == producto
+    ][["mes_numero"]]
+
+    y_completo = df[
+        df["producto"] == producto
+    ]["unidades_vendidas"]
+
+    modelo_final = LinearRegression()
+    modelo_final.fit(X_completo, y_completo)
+
+    # Predecir enero de 2026
     siguiente_mes = pd.DataFrame({
         "mes_numero": [df["mes_numero"].max() + 1]
     })
 
-    prediccion_futura = modelo.predict(siguiente_mes)[0]
-    ventas_estimadas = max(0, round(prediccion_futura))
+    prediccion_futura = modelo_final.predict(
+        siguiente_mes
+    )[0]
+
+    ventas_estimadas = max(
+        0,
+        round(prediccion_futura)
+    )
 
     resultados.append({
         "producto": producto,
@@ -63,7 +88,7 @@ for producto in df["producto"].unique():
     print(f"\nProducto: {producto}")
     print(f"Error MAE: {error:.2f}")
     print(
-        f"Ventas estimadas para enero de 2026: "
+        "Ventas estimadas para enero de 2026: "
         f"{ventas_estimadas} unidades"
     )
 
@@ -77,7 +102,9 @@ df_resultados.to_csv(
 )
 
 # Guardar las predicciones del periodo de evaluación
-df_evaluacion = pd.DataFrame(predicciones_evaluacion)
+df_evaluacion = pd.DataFrame(
+    predicciones_evaluacion
+)
 
 df_evaluacion.to_csv(
     "results/predicciones_periodo_prueba.csv",
@@ -88,4 +115,6 @@ print("\nProceso de entrenamiento finalizado.")
 print("\nResumen de resultados:")
 print(df_resultados)
 
-print("\nPredicciones del periodo de evaluación guardadas.")
+print(
+    "\nPredicciones del periodo de evaluación guardadas."
+)

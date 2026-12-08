@@ -15,6 +15,11 @@ evaluacion = pd.read_csv(
     "results/predicciones_periodo_prueba.csv"
 )
 
+# Convertir las fechas de evaluación
+evaluacion["fecha"] = pd.to_datetime(
+    evaluacion["fecha"]
+)
+
 
 # Generar una gráfica para cada producto
 for producto in df["producto"].unique():
@@ -27,7 +32,7 @@ for producto in df["producto"].unique():
     # Obtener los resultados de evaluación
     datos_evaluacion = evaluacion[
         evaluacion["producto"] == producto
-    ]
+    ].copy()
 
     # Obtener la estimación del siguiente mes
     resultado_futuro = resultados[
@@ -36,12 +41,8 @@ for producto in df["producto"].unique():
 
     fecha_futura = pd.to_datetime("2026-01-01")
 
-    datos_evaluacion["fecha"] = pd.to_datetime(
-    datos_evaluacion["fecha"]
-    )
-
     ventas_futuras = resultado_futuro[
-    "ventas_estimadas"
+        "ventas_estimadas"
     ].iloc[0]
 
     # Crear la gráfica

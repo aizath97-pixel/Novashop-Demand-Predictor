@@ -85,7 +85,7 @@ python -m pip install -r requirements.txt
 
 Los siguientes comandos deben ejecutarse desde la carpeta raíz del proyecto y en el orden indicado.
 
-**1. Generar los datos históricos**
+### 1. Generar los datos históricos
 
 ```bash
 python generar_datos.py
@@ -93,29 +93,42 @@ python generar_datos.py
 
 Este script crea el conjunto de datos sintético y lo guarda en `data/ventas_historicas.csv`.
 
-**2. Preparar los datos**
+### 2. Preparar los datos
 
 ```bash
 python preparar_datos.py
 ```
 
-Este proceso convierte las fechas, genera una variable numérica para representar el tiempo y divide los registros en datos de entrenamiento y evaluación.
+Este proceso verifica la existencia del archivo, comprueba las columnas requeridas y valida que los registros no contengan valores vacíos, fechas inválidas o unidades vendidas negativas o no enteras.
 
-**3. Entrenar y evaluar el modelo**
+Posteriormente, convierte las fechas, genera una variable numérica para representar el tiempo y divide los registros en dos grupos:
+
+- **Entrenamiento:** primeros 18 meses.
+- **Evaluación:** últimos 6 meses.
+
+### 3. Entrenar y evaluar el modelo
 
 ```bash
 python entrenar_modelo.py
 ```
 
-Se entrena un modelo de regresión lineal para cada producto. Posteriormente, se evalúa mediante el error absoluto medio (MAE) y se generan estimaciones para enero de 2026.
+Se utiliza un modelo de regresión lineal para cada producto.
 
-**4. Visualizar los resultados**
+Inicialmente, los modelos se entrenan con los primeros 18 meses y se evalúan con los 6 meses restantes mediante el error absoluto medio (MAE).
+
+Después de esta evaluación, se entrena un nuevo modelo utilizando los 24 meses disponibles para generar las estimaciones de enero de 2026.
+
+Los resultados se guardan en archivos CSV dentro de la carpeta `results/`.
+
+### 4. Visualizar los resultados
 
 ```bash
 python visualizar_resultados.py
 ```
 
 Este script genera una gráfica individual para cada producto y guarda las imágenes en la carpeta `results/`.
+
+Las gráficas permiten comparar las ventas utilizadas durante el entrenamiento, las ventas reales del periodo de evaluación, las predicciones del modelo y la estimación del siguiente mes.
 
 ## 8. Resultados experimentales
 
@@ -124,8 +137,8 @@ La ejecución actual produjo las siguientes estimaciones:
 | Producto  | Error MAE | Estimación enero de 2026 |
 | --------- | --------: | -----------------------: |
 | Audífonos |      1.70 |              33 unidades |
-| Ratón     |      1.72 |              37 unidades |
-| Teclado   |      2.72 |              28 unidades |
+| Ratón     |      1.72 |              36 unidades |
+| Teclado   |      2.72 |              29 unidades |
 
 El MAE representa el promedio de las diferencias absolutas entre las ventas reales y las predicciones del modelo durante el periodo de evaluación.
 
@@ -142,6 +155,7 @@ Entre sus limitaciones se encuentran:
 - Considera principalmente la evolución temporal de las ventas.
 - No contempla factores externos como temporadas, promociones, cambios de precios o comportamiento del mercado.
 - No está conectada con la base de datos ni con los módulos de NovaShop.
+- Las estimaciones son experimentales y no deben utilizarse como base única para tomar decisiones comerciales.
 
 ## 10. Posible integración futura con NovaShop
 
